@@ -1,0 +1,66 @@
+.exam-banner {
+      display: block;
+      max-width: 920px;
+      width: 100%;
+      height: auto;
+      max-height: 120px;
+      object-fit: contain;
+      margin: 0 auto 10px;
+      border-radius: 8px;
+   
+    
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--purple-dark);
+    }
+
+   .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--purple-dark);
+    }
+
+    
+   
+
+    .timer-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+    }
+.brand p {
+      margin: 4px 0 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--purple-dark);
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      border: 1.5px solid #1d4ed8;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      cursor: pointer;
+    }
+
+    .timer-pill:hover {
+      background: #1d4ed8;
+      border-color: #1e40af;
+    }
+
+    .timer-pill.warning {
+      background: #d63838;
+      border-color: #9e1c1c;
+    }
