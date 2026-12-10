@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <style>
+    :root {
+      --bg: #f3f5fa;
+      --card-bg: #ffffff;
+      --purple: #6f1de8;
+      --purple-dark: #5510bd;
+      --purple-soft: #f2ebff;
+      --tag-bg: #e7f6ee;
+      --tag-text: #1c7c4d;
+      --text: #1e2433;
+      --muted: #64708a;
+      --border: #dfe4ef;
+      --ok-bg: #eaf9f0;
+      --ok-border: #26a269;
+      --ok-text: #15683f;
+      --bad-bg: #fdeeee;
+      --bad-border: #d63838;
+      --bad-text: #9e1c1c;
+      --shadow: 0 4px 18px rgba(30, 36, 51, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--purple-dark);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .score-pill {
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: 0.15s ease;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .section-title {
+      margin: 28px 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-num {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .q-prompt {
+      flex: 1;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .marks-badge {
+      flex-shrink: 0;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .diagram-box {
+      margin: 10px 0 14px 44px;
+      padding: 10px;
+      background: #fafbfe;
+      border: 1px dashed #cbd5e8;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    .q-img {
+      max-width: 100%;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .mcq-grid {
+      margin-left: 44px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .mcq-grid { grid-template-columns: 1fr; margin-left: 0; }
+      .diagram-box { margin-left: 0; }
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--purple);
+      background: var(--purple-soft);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--purple);
+      background: var(--purple-soft);
+      font-weight: 700;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+      color: var(--bad-text);
+    }
+
+    .input-row {
+      margin-left: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .input-row { margin-left: 0; }
+    }
+
+    .num-input {
+      flex: 1;
+      min-width: 170px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--purple);
+    }
+
+    .check-btn {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .check-btn:hover {
+      background: var(--purple-dark);
+    }
+
+    .sol-btn {
+      background: transparent;
+      color: var(--purple-dark);
+      border: 1px solid var(--purple);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      margin-left: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .feedback, .solution-box { margin-left: 0 !important; }
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .feedback.bad { background: var(--bad-bg); color: var(--bad-text); border: 1px solid var(--bad-border); }
+
+    .solution-box {
+      margin-top: 10px;
+      margin-left: 44px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8f9fc;
+      border-left: 4px solid var(--purple);
+      font-size: 0.88rem;
+      color: #2c3548;
+      display: none;
+    }
+
+    .solution-box.show { display: block; }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+      padding: 18px 20px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+   </style>
+</head>
+<body>
+  <header class="topbar">
+   
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>EGME2110 — Engineering Mechanics Interactive Exam</h1>
+        <p>UTAS-Salalah • Sections I, II &amp; III Practice Mode (g = 9.81 m/s²)</p>
+        <div class="timer-row">
+          <button type="button" class="timer-pill" id="timerPill">Time Left: 02:00:00</button>
+        </div>
+      </div>
+      <div class="score-pill" id="scorePill">Score: 0 / 39 pts (0%)</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All Questions</button>
+      <button class="filter-btn" data-filter="sec1">Section I: MCQ (10 pts)</button>
+      <button class="filter-btn" data-filter="sec2">Section II: Short Answer (9 pts)</button>
+      <button class="filter-btn" data-filter="sec3">Section III: Long Answer (20 pts)</button>
+    </div>
+
+    <div id="quizRoot"></div>
+
+    <div class="footer-actions">
+      <button class="check-btn" id="checkAllBtn">Check All &amp; Show Score</button>
+      <button class="sol-btn" id="resetBtn">Reset Test</button>
+    </div>
+  </main>
+
+  <script>
+    const G = 9.81;
+
+    // Place any referenced image files in the exact same folder as this HTML file.
+    const QUESTIONS = [
+      // SECTION I
+      {
+        id: "s1q1", sec: "sec1", secLabel: "Section I • Objective", num: "1", marks: 1, type: "mcq",
+        prompt: "For a coplanar concurrent force system, which of the following is the necessary condition for equilibrium?",
+        options: [
+          "a) The sum of all horizontal forces is zero",
+          "b) The sum of all vertical forces is zero",
+          "c) The sum of moments about any point is zero",
+          "d) All of the above"
+        ],
+        answerIndex: 3,
+        solution: "For complete static equilibrium in 2D, ΣFx = 0 and ΣFy = 0 (and consequently ΣM = 0 about any point)."
+      },
+      {
+        id: "s1q2", sec: "sec1", secLabel: "Section I • Objective", num: "2", marks: 1, type: "mcq",
+        prompt: "Lami's theorem is applicable when a body is acted upon by:",
+        options: [
+          "a) The body is in motion",
+          "b) Forces are collinear",
+          "c) Three forces act at a point and are in equilibrium",
+          "d) The forces are perpendicular to each other"
+        ],
+        answerIndex: 2,
+        solution: "Lami's theorem applies to three coplanar, concurrent non-collinear forces keeping a particle/point in equilibrium."
+      },
+      {
+        id: "s1q3", sec: "sec1", secLabel: "Section I • Objective", num: "3", marks: 1, type: "mcq",
+        prompt: "Co-efficient of friction (μs) is equal to:",
+        options: [
+          "a) Applied force / Normal force",
+          "b) Normal force / Applied force",
+          "c) Friction force / Normal force",
+          "d) Weight / Normal force"
+        ],
+        answerIndex: 2,
+        solution: "At impending motion, maximum static friction F_max = μ_s · N, so μ_s = Friction force / Normal force."
+      },
+      {
+        id: "s1q4", sec: "sec1", secLabel: "Section I • Objective", num: "4", marks: 1, type: "mcq", img: "rectangle.png",
+        prompt: "The moment of inertia of a rectangular section about its base is:",
+        options: [
+          "a) bh³ / 12",
+          "b) bh³ / 3",
+          "c) hb³ / 12",
+          "d) hb³ / 2"
+        ],
+        answerIndex: 1,
+        solution: "About the centroidal horizontal axis: I_c = bh³/12. By parallel axis theorem about the base: I_base = bh³/12 + (bh)(h/2)² = bh³/3."
+      },
+      {
+        id: "s1q5", sec: "sec1", secLabel: "Section I • Objective", num: "5", marks: 1, type: "mcq",
+        prompt: "A force system is considered concurrent when the lines of action of the forces:",
+        options: [
+          "a) lie in the same plane",
+          "b) pass through a single point",
+          "c) are parallel to each other",
+          "d) are equal in magnitude"
+        ],
+        answerIndex: 1,
+        solution: "Concurrent forces have lines of action intersecting at a single common point."
+      },
+      {
+        id: "s1q6", sec: "sec1", secLabel: "Section I • Objective", num: "6", marks: 1, type: "mcq",
+        prompt: "The moment of a force about a point is dependent on:",
+        options: [
+          "a) The magnitude of the force only",
+          "b) Magnitude of the force and its perpendicular distance",
+          "c) The distance of the force from the point only",
+          "d) The angle at which the force is applied"
+        ],
+        answerIndex: 1,
+        solution: "Scalar moment magnitude is M = F · d_⊥, where d_⊥ is the perpendicular distance from the point to the line of action."
+      },
+      {
+        id: "s1q7", sec: "sec1", secLabel: "Section I • Objective", num: "7", marks: 1, type: "mcq", img: "semicircle.png",
+        prompt: "Centroid of a semi-circular lamina about x   is:",
+        options: [
+          "a) 4r / 3π",
+          "b) r",
+          "c) r − (4r / 3π)",
+          "d) πr² / 2"
+        ],
+        answerIndex: 2,
+        solution: "Measured perpendicular to the diametral base, x̄ = 4r / (3π)."
+      },
+      {
+        id: "s1q8", sec: "sec1", secLabel: "Section I • Objective", num: "8", marks: 1, type: "mcq",
+        prompt: "A car starts from rest and accelerates uniformly at 2 m/s². How much distance does it travel in 5 seconds?",
+        options: [
+          "a) 20 m",
+          "b) 100 m",
+          "c) 50 m",
+          "d) 25 m"
+        ],
+        answerIndex: 3,
+        solution: "s = u·t + ½·a·t² = 0 + 0.5(2)(5²) = 25 m."
+      },
+      {
+        id: "s1q9", sec: "sec1", secLabel: "Section I • Objective", num: "9", marks: 1, type: "mcq",
+        prompt: "The range of a projectile on level ground is maximum when the angle of projection is:",
+        options: [
+          "a) 90°",
+          "b) 60°",
+          "c) 45°",
+          "d) 30°"
+        ],
+        answerIndex: 2,
+        solution: "R = (v₀² sin 2θ)/g is maximum when sin(2θ) = 1 → 2θ = 90° → θ = 45°."
+      },
+      {
+        id: "s1q10", sec: "sec1", secLabel: "Section I • Objective", num: "10", marks: 1, type: "mcq",
+        prompt: "When a projectile reaches maximum height on level ground, its vertical velocity component becomes zero. (In the exam's standard choices:)",
+        options: [
+          "a) 100 m/s",
+          "b) 0",
+          "c) Maximum",
+          "d) Infinity"
+        ],
+        answerIndex: 1,
+        solution: "At the peak of projectile motion, v_y = 0 (note: horizontal velocity v_x = v₀ cos θ remains constant)."
+      },
+
+      // SECTION II
+      {
+        id: "s2q1", sec: "sec2", secLabel: "Section II • Short Answer", num: "II-1", marks: 2, type: "multi_num",
+        img: "projection.png",
+        prompt: "A ball is kicked from A with v_A = 40 m/s at 60° above horizontal. Find (i) Time of flight T (s) and (ii) Horizontal range R (m).",
+        svg: `<svg width="260" height="105" viewBox="0 0 260 105">
+          <line x1="20" y1="88" x2="245" y2="88" stroke="#334155" stroke-width="2"/>
+          <path d="M 35 88 Q 135 5 225 88" fill="none" stroke="#6f1de8" stroke-width="2.5"/>
+          <line x1="35" y1="88" x2="85" y2="45" stroke="#d63838" stroke-width="2"/>
+          <text x="42" y="55" font-size="12" fill="#d63838" font-weight="bold">v_A = 40 m/s, 60°</text>
+          <text x="26" y="101" font-size="12" fill="#1e2433">A</text>
+          <text x="222" y="101" font-size="12" fill="#1e2433">Landing</text>
+        </svg>`,
+        fields: [
+          { key: "t", label: "Time of flight T (s)", target: (2 * 40 * Math.sin(Math.PI / 3)) / G, tol: 0.15 },
+          { key: "r", label: "Range R (m)", target: (40 * 40 * Math.sin((2 * Math.PI) / 3)) / G, tol: 2.5 }
+        ],
+        solution: "T = 2v₀ sinθ / g = 2(40)sin(60°) / 9.81 ≈ 7.06 s. R = v₀ cosθ · T = 40 cos(60°) · 7.06 ≈ 141.2 m (using g = 9.8 m/s² gives T ≈ 7.07 s, R ≈ 141.4 m)."
+      },
+      {
+        id: "s2q2", sec: "sec2", secLabel: "Section II • Short Answer", num: "II-2", marks: 2, type: "single_num",
+        img: "carte.png",
+        prompt: "A 20-kg crate starts from rest on a 30° incline and moves s = 6 m in t = 3 s up the plane (μ_k = 0.3). Find the crate's acceleration a (m/s²).",
+        svg: `<svg width="260" height="115" viewBox="0 0 260 115">
+          <polygon points="20,98 235,98 235,20" fill="#eef2f8" stroke="#475569" stroke-width="1.5"/>
+          <rect x="75" y="58" width="32" height="22" transform="rotate(-21 75 58)" fill="#6f1de8" opacity="0.85"/>
+          <text x="36" y="93" font-size="12" fill="#1e2433">30°</text>
+          <text x="118" y="42" font-size="12" fill="#1e2433">m = 20 kg, s = 6 m, t = 3 s, μ_k = 0.3</text>
+        </svg>`,
+        target: (2 * 6) / (3 * 3),
+        tol: 0.05,
+        unit: "m/s²",
+        solution: "s = ½at² → 6 = 0.5 · a · (3)² → a = 12 / 9 = 1.33 m/s²."
+      },
+      {
+        id: "s2q3", sec: "sec2", secLabel: "Section II • Short Answer", num: "II-3", marks: 2, type: "multi_num",
+        img: "twoforces.png",
+        prompt: "Two forces act at a point: F₁ = 250 N at 35° left of +y (125° from +x), and F₂ = 300 N up-right with slope 3:4:5 (3 vert, 4 horiz). Find Resultant R (N) and angle θ from +x (°).",
+        fields: [
+          { key: "R", label: "Resultant Magnitude R (N)", target: Math.hypot(-250 * Math.sin((35 * Math.PI) / 180) + 300 * 0.8, 250 * Math.cos((35 * Math.PI) / 180) + 300 * 0.6), tol: 2.0 },
+          { key: "ang", label: "Angle θ from +x (°)", target: (Math.atan2(250 * Math.cos((35 * Math.PI) / 180) + 300 * 0.6, -250 * Math.sin((35 * Math.PI) / 180) + 300 * 0.8) * 180) / Math.PI, tol: 1.0 }
+        ],
+        solution: "Rx = -250 sin35° + 300(4/5) = -143.39 + 240 = +96.61 N. Ry = 250 cos35° + 300(3/5) = 204.79 + 180 = +384.79 N. R = √(96.61² + 384.79²) ≈ 396.7 N, θ = atan2(384.79, 96.61) ≈ 75.9° above +x."
+      },
+      {
+        id: "s2q4", sec: "sec2", secLabel: "Section II • Short Answer", num: "II-4", marks: 1, type: "single_num",
+        img: "momeent.png",
+        prompt: "A 75 N vertical downward force acts at A at the end of a 3 m bar OA inclined at 60° above horizontal from O. Find magnitude of moment about O (N·m).",
+        target: 75 * 3 * Math.cos((60 * Math.PI) / 180),
+        tol: 0.5,
+        unit: "N·m (clockwise)",
+        solution: "Perpendicular distance from O to the vertical line of action through A is d_⊥ = L cos 60° = 3(0.5) = 1.5 m. M_O = 75 × 1.5 = 112.5 N·m (clockwise)."
+      },
+      {
+        id: "s2q5", sec: "sec2", secLabel: "Section II • Short Answer", num: "II-5", marks: 2, type: "multi_num",
+        img: "",
+        prompt: "A motorcycle starts from rest with uniform acceleration a = 3 m/s² for t = 5 s. Find distance s (m) and final velocity v (m/s).",
+        fields: [
+          { key: "s", label: "Distance s (m)", target: 0.5 * 3 * 25, tol: 0.1 },
+          { key: "v", label: "Final velocity v (m/s)", target: 3 * 5, tol: 0.1 }
+        ],
+        solution: "s = ½at² = 0.5(3)(5²) = 37.5 m; v = u + at = 0 + 3(5) = 15 m/s."
+      },
+
+      // SECTION III
+
+{
+        id: "s3q1", sec: "sec3", secLabel: "Section III • Long Answer", num: "III-1", marks: 5, type: "multi_num",
+        img: "force system.png",
+        prompt: "Five concurrent forces act at O: 20 N (+y), 30 N up-left (slope 8:9), 80 N (-x), 100 N up-right (60° above -x), and 50 N down-left (35° above +x). Find ΣFx, ΣFy, Resultant R (N), and Direction θ (° above -x).",
+        svg: `<svg width="280" height="150" viewBox="0 0 280 150">
+          <line x1="20" y1="80" x2="260" y2="80" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="140" y1="12" x2="140" y2="142" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="140" cy="80" r="3" fill="#1e2433"/>
+          <line x1="140" y1="80" x2="140" y2="24" stroke="#6f1de8" stroke-width="2"/>
+          <text x="145" y="24" font-size="11" fill="#1e2433" font-weight="bold">20 N</text>
+          <line x1="140" y1="80" x2="72" y2="28" stroke="#6f1de8" stroke-width="2"/>
+          <text x="48" y="24" font-size="11" fill="#1e2433" font-weight="bold">30 N (8:9)</text>
+          <line x1="140" y1="80" x2="55" y2="80" stroke="#6f1de8" stroke-width="2"/>
+          <text x="26" y="76" font-size="11" fill="#1e2433" font-weight="bold">80 N</text>
+          <line x1="92" y1="132" x2="140" y2="80" stroke="#6f1de8" stroke-width="2"/>
+          <text x="68" y="143" font-size="11" fill="#1e2433" font-weight="bold">100 N (60°)</text>
+          <line x1="222" y1="32" x2="140" y2="80" stroke="#6f1de8" stroke-width="2"/>
+          <text x="225" y="32" font-size="11" fill="#1e2433" font-weight="bold">50 N (35°)</text>
+        </svg>`,
+        fields: [
+          { key: "Rx", label: "ΣFx (N)", target: -93.38, tol: 2.0 },
+          { key: "Ry", label: "ΣFy (N)", target: 97.85, tol: 2.0 },
+          { key: "R", label: "Resultant R (N)", target: 135.26, tol: 2.0 },
+          { key: "theta", label: "Direction θ (° above -x)", target: 46.34, tol: 1.0 }
+        ],
+        solution: "ΣFx = -30(9/√145) - 80 + 100cos60° - 50cos35° ≈ -93.38 N. ΣFy = 20 + 30(8/√145) + 100sin60° - 50sin35° ≈ 97.85 N. Resultant R = √((-93.38)² + 97.85²) ≈ 135.26 N. Direction θ = atan(97.85 / 93.38) ≈ 46.34° above -x (133.66° CCW from +x)."
+      },
+      {
+        id: "s3q2", sec: "sec3", secLabel: "Section III • Long Answer", num: "III-2", marks: 5, type: "multi_num",
+        img: "lamp.png",
+        prompt: "A 15 N lamp hangs at C from A (ceiling, 60° to horizontal) and B (wall, 45° to vertical). Using Lami's theorem, find T_BC (N) and T_AC (N).",
+        fields: [
+          { key: "tbc", label: "Tension T_BC (N)", target: (15 * Math.sin((60 * Math.PI) / 180)) / Math.sin((75 * Math.PI) / 180), tol: 0.3 },
+          { key: "tac", label: "Tension T_AC (N)", target: (15 * Math.sin((135 * Math.PI) / 180)) / Math.sin((75 * Math.PI) / 180), tol: 0.3 }
+        ],
+        solution: "By Lami's theorem: T_BC / sin60° = T_AC / sin135° = 15 / sin75° → T_BC ≈ 13.45 N, T_AC ≈ 10.98 N."
+      },
+  {
+        id: "s3q3", sec: "sec3", secLabel: "Section III • Long Answer", num: "III-3", marks: 5, type: "multi_num",
+        img: "I Shaape.png",
+        prompt: "Find the centroid (ȳ from bottom edge, x̄ from left edge) and centroidal moments of inertia (Ixx and Iyy in mm⁴) for the composite I-section (all dimensions in mm).",
+        fields: [
+          { key: "ybar", label: "Centroid ȳ from bottom (mm)", target: 18.82, tol: 0.2 },
+          { key: "xbar", label: "Centroid x̄ from left edge (mm)", target: 19, tol: 0.2 },
+          { key: "Ixx", label: "Centroidal Ixx (mm⁴)", target: 194586.83, tol: 300 },
+          { key: "Iyy", label: "Centroidal Iyy (mm⁴)", target: 55794.67, tol: 100 }
+        ],
+        solution: "ȳ = 14608 / 776 ≈ 18.82 mm from bottom; x̄ = 38 / 2 = 19 mm from left edge (0 mm from centerline). Ixx = (38×10³/12 + 380×13.825²) + (8×30³/12 + 240×6.175²) + (26×6³/12 + 156×24.175²) ≈ 194586.83 mm⁴. Iyy = (10×38³ + 30×8³ + 6×26³)/12 ≈ 55794.67 mm⁴."
+      },
+      {
+        id: "s3q4", sec: "sec3", secLabel: "Section III • Long Answer", num: "III-4", marks: 5, type: "multi_num",
+        img: "L shape.png",
+        prompt: "L-section at origin O: vertical leg 20 × 60 mm (x ∈ [0,20], y ∈ [0,60]) and bottom horizontal leg 40 × 20 mm (x ∈ [20,60], y ∈ [0,20]). Find x̄ (mm) and ȳ (mm) from O.",
+        fields: [
+          { key: "xbar", label: "Centroid x̄ (mm)", target: (1200 * 10 + 800 * 40) / 2000, tol: 0.2 },
+          { key: "ybar", label: "Centroid ȳ (mm)", target: (1200 * 30 + 800 * 10) / 2000, tol: 0.2 }
+        ],
+        solution: "A₁ = 1200 mm² at (10, 30); A₂ = 800 mm² at (40, 10). Total A = 2000 mm². x̄ = 22 mm; ȳ = 22 mm."
+      }
+    ];
+
+    const state = {
+      filter: "all",
+      results: {}
+    };
+
+    function renderQuiz() {
+      const root = document.getElementById("quizRoot");
+      root.innerHTML = "";
+
+      const filtered = QUESTIONS.filter(q => state.filter === "all" || q.sec === state.filter);
+      let currentSec = "";
+
+      filtered.forEach(q => {
+        if (q.sec !== currentSec) {
+          currentSec = q.sec;
+          const h2 = document.createElement("div");
+          h2.className = "section-title";
+          h2.textContent = q.secLabel;
+          root.appendChild(h2);
+        }
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.dataset.qid = q.id;
+
+        const header = document.createElement("div");
+        header.className = "q-header";
+        header.innerHTML = `
+          <div class="q-num">${q.num}</div>
+          <div class="q-prompt">${q.prompt}</div>
+          <div class="marks-badge">${q.marks} ${q.marks === 1 ? "pt" : "pts"}</div>
+        `;
+        card.appendChild(header);
+
+        if (q.img || q.svg) {
+          const diag = document.createElement("div");
+          diag.className = "diagram-box";
+          diag.innerHTML = q.img
+            ? `<img src="${q.img}" alt="Diagram for Question ${q.num}" class="q-img" />`
+            : q.svg;
+          card.appendChild(diag);
+        }
+
+        if (q.type === "mcq") {
+          const grid = document.createElement("div");
+          grid.className = "mcq-grid";
+          q.options.forEach((optText, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = optText;
+            btn.addEventListener("click", () => {
+              grid.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected", "correct", "wrong"));
+              btn.classList.add("selected");
+              const isCorrect = idx === q.answerIndex;
+              btn.classList.add(isCorrect ? "correct" : "wrong");
+              if (!isCorrect) {
+                grid.children[q.answerIndex].classList.add("correct");
+              }
+              state.results[q.id] = { earned: isCorrect ? q.marks : 0, max: q.marks };
+              setFeedback(card, isCorrect, isCorrect ? "Correct! / إجابة صحيحة" : `Not quite. Correct choice: ${q.options[q.answerIndex]}`);
+              updateScorePill();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else {
+          const row = document.createElement("div");
+          row.className = "input-row";
+
+          const fields = q.type === "single_num"
+            ? [{ key: "val", label: `Enter value (${q.unit || ""})`, target: q.target, tol: q.tol }]
+            : q.fields;
+
+          const inputs = fields.map(f => {
+            const inp = document.createElement("input");
+            inp.type = "number";
+            inp.step = "any";
+            inp.className = "num-input";
+            inp.placeholder = f.label;
+            inp.dataset.key = f.key;
+            row.appendChild(inp);
+            return { inp, f };
+          });
+
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = "check-btn";
+          checkBtn.textContent = "  Check";
+          checkBtn.addEventListener("click", () => {
+            let correctCount = 0;
+            inputs.forEach(({ inp, f }) => {
+              const v = parseFloat(inp.value);
+              const ok = !Number.isNaN(v) && Math.abs(v - f.target) <= f.tol;
+              inp.style.borderColor = ok ? "var(--ok-border)" : "var(--bad-border)";
+              if (ok) correctCount++;
+            });
+            const ratio = correctCount / inputs.length;
+            const earned = Number((ratio * q.marks).toFixed(2));
+            state.results[q.id] = { earned, max: q.marks };
+            const allOk = correctCount === inputs.length;
+            setFeedback(
+              card,
+              allOk,
+              allOk
+                ? `All parts correct! (+${earned}/${q.marks} pts)`
+                : `Matched ${correctCount}/${inputs.length} part(s) (+${earned}/${q.marks} pts). Open Solution for step-by-step values.`
+            );
+            updateScorePill();
+          });
+
+          const solBtn = document.createElement("button");
+          solBtn.type = "button";
+          solBtn.className = "sol-btn";
+          solBtn.textContent = "Solution";
+          solBtn.addEventListener("click", () => {
+            solBox.classList.toggle("show");
+          });
+
+          row.appendChild(checkBtn);
+          row.appendChild(solBtn);
+          card.appendChild(row);
+        }
+
+        const fb = document.createElement("div");
+        fb.className = "feedback";
+        card.appendChild(fb);
+
+        const solBox = document.createElement("div");
+        solBox.className = "solution-box";
+        solBox.textContent = q.solution;
+        card.appendChild(solBox);
+
+        root.appendChild(card);
+      });
+    }
+
+    function setFeedback(card, isOk, msg) {
+      const fb = card.querySelector(".feedback");
+      fb.textContent = msg;
+      fb.className = `feedback show ${isOk ? "ok" : "bad"}`;
+    }
+
+    function updateScorePill() {
+      const totalMax = QUESTIONS.reduce((sum, q) => sum + q.marks, 0);
+      const earned = Object.values(state.results).reduce((sum, r) => sum + r.earned, 0);
+      const pct = totalMax ? Math.round((earned / totalMax) * 100) : 0;
+      document.getElementById("scorePill").textContent =
+        `Score: ${Number(earned.toFixed(2))} / ${totalMax} pts (${pct}%)`;
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        renderQuiz();
+      });
+    });
+
+    document.getElementById("checkAllBtn").addEventListener("click", () => {
+      document.querySelectorAll(".q-card").forEach(card => {
+        const checkBtn = card.querySelector(".check-btn");
+        if (checkBtn) checkBtn.click();
+        const solBox = card.querySelector(".solution-box");
+        if (solBox) solBox.classList.add("show");
+      });
+      updateScorePill();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.results = {};
+      renderQuiz();
+      updateScorePill();
+    });
+
+    renderQuiz();
+    updateScorePill();
+  </script>
+</body>
+</html>
